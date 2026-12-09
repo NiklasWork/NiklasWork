@@ -29,7 +29,12 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             git-koi/target
-          key: git-koi-${{ runner.os }}-f4e55ab60b8c4e9f378befee862e209b791b9c0d
+          key: git-koi-${{ runner.os }}-f4e55ab60b8c4e9f378befee862e209b791b9c0d-full-size
+      - name: Grow the koi to its full size
+        shell: bash
+        run: |
+          perl -pi -e 's/let growth_fraction = calculate_growth_fraction\(total_contributions\);/let growth_fraction = calculate_growth_fraction(crate::koi::MAX_GROWTH_CONTRIBUTIONS);/' git-koi/src/render/anatomy.rs
+          grep -q 'let growth_fraction = calculate_growth_fraction(crate::koi::MAX_GROWTH_CONTRIBUTIONS);' git-koi/src/render/anatomy.rs
       - name: Build git-koi
         shell: bash
         run: |
