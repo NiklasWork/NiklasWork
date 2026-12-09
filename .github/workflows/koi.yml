@@ -17,10 +17,33 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: yalongwastaken/git-koi@7305e9b1fadee6f43d3b4fa543a25d4cde79856e # v1.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          body: white
-          output-dir: koi
+          repository: yalongwastaken/git-koi
+          ref: f4e55ab60b8c4e9f378befee862e209b791b9c0d
+          path: git-koi
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            git-koi/target
+          key: git-koi-${{ runner.os }}-f4e55ab60b8c4e9f378befee862e209b791b9c0d
+      - name: Build git-koi
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --release --locked --manifest-path git-koi/Cargo.toml
+      - name: Collect the account snapshot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KOI_LOGIN: ${{ github.repository_owner }}
+        run: git-koi/target/release/git-koi collect "$KOI_LOGIN" --output "$RUNNER_TEMP/koi-snapshot.json"
+      - name: Render the koi
+        shell: bash
+        run: git-koi/target/release/git-koi render "$RUNNER_TEMP/koi-snapshot.json" --output-dir koi --body white --size 768x256 --scale 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: koi
